@@ -12,7 +12,7 @@ def check(line):
         total = pow(data, value, line)
         if total in (1, line - 1):
             continue
-        for _ in range(count - 1):
+        for data in range(count - 1):
             total = total * total % line
             if total == line - 1:
                 break
