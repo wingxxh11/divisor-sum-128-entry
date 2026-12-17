@@ -1,68 +1,52 @@
-import os
-from math import gcd
+import os, math
 
-
-def is_prime(number):
-    value = number - 1
+def check(line):
+    value = line - 1
     count = 0
     while value % 2 == 0:
         value //= 2
         count += 1
-    for base in [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]:
-        if base % number == 0:
+    for data in range(38):
+        if data % line == 0:
             continue
-        result = pow(base, value, number)
-        if result in (1, number - 1):
+        total = pow(data, value, line)
+        if total in (1, line - 1):
             continue
         for _ in range(count - 1):
-            result = result * result % number
-            if result == number - 1:
+            total = total * total % line
+            if total == line - 1:
                 break
         else:
             return False
     return True
 
-
-def find_factor(number):
-    if number % 2 == 0:
+def find(line, count=1):
+    if line % 2 == 0:
         return 2
-    step = 1
-    while True:
-        slow = fast = 2
-        divisor = 1
-        while divisor == 1:
-            slow = (slow * slow + step) % number
-            fast = (fast * fast + step) % number
-            fast = (fast * fast + step) % number
-            divisor = gcd(abs(slow - fast), number)
-        if divisor < number:
-            return divisor
-        step += 1
+    data = total = 2
+    value = 1
+    while value == 1:
+        data = (data * data + count) % line
+        total = (total * total + count) % line
+        total = (total * total + count) % line
+        value = math.gcd(data - total, line)
+    return value if value < line else find(line, count + 1)
 
-
-def add_factors(number, factors):
-    if number == 1:
-        return
-    if is_prime(number):
-        factors[number] = factors.get(number, 0) + 1
-        return
-    divisor = find_factor(number)
-    add_factors(divisor, factors)
-    add_factors(number // divisor, factors)
-
-
-def divisor_sum(number):
-    factors = {}
-    add_factors(number, factors)
+def solve(line):
+    if line == 1:
+        return 1
+    if check(line):
+        return line + 1
+    value = find(line)
+    while not check(value):
+        value = find(value)
     total = 1
-    for prime, count in factors.items():
-        total *= (prime ** (count + 1) - 1) // (prime - 1)
-    return total
+    while line % value == 0:
+        line //= value
+        total = total * value + 1
+    return total * solve(line)
 
-
-file = os.listdir("/input")[0]
-with open("/input/" + file) as data:
-    values = [int(line) for line in data.read().split()]
-lines = [str(divisor_sum(value)) for value in values[1:]]
-with open("/output/" + file[:-3] + ".out", "w") as data:
-    data.write("\n".join(lines))
+line = os.listdir("/input")[0]
+open("/output/" + line[:-3] + ".out", "w").write("\n".join(
+    str(solve(int(value)))
+    for value in open("/input/" + line).read().split()[1:]))
