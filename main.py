@@ -6,9 +6,9 @@ def check(line):
     while value % 2 == 0:
         value //= 2
         count += 1
-    return all(not data % line or
-               (total := pow(data, value, line)) in (1, line - 1) or
-               any((total := total * total % line) == line - 1
+    return all((total := pow(data, value, line)) in (1, line - 1) or
+               not data % line or
+               any(line - 1 == (total := total * total % line)
                    for data in range(count))
                for data in range(38))
 
