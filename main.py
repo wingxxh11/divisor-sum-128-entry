@@ -6,19 +6,11 @@ def check(line):
     while value % 2 == 0:
         value //= 2
         count += 1
-    for data in range(38):
-        if data % line == 0:
-            continue
-        total = pow(data, value, line)
-        if total in (1, line - 1):
-            continue
-        for data in range(count - 1):
-            total = total * total % line
-            if total == line - 1:
-                break
-        else:
-            return False
-    return True
+    return all(not data % line or
+               (total := pow(data, value, line)) in (1, line - 1) or
+               any((total := total * total % line) == line - 1
+                   for data in range(count))
+               for data in range(38))
 
 def find(line, count=1):
     if line % 2 == 0:
